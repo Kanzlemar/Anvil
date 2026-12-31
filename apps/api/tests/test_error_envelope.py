@@ -159,6 +159,17 @@ async def test_every_response_carries_a_request_id(client, tenant):
     # 422
     res = await client.post("/v1/auth/signup", json={})
     assert res.headers.get(REQUEST_ID_HEADER)
+    # Success
+    res = await client.get("/v1/health")
+    assert res.headers.get(REQUEST_ID_HEADER)
+
+    # 404
+    res = await client.get("/v1/non-existent")
+    assert res.headers.get(REQUEST_ID_HEADER)
+
+    # 422
+    res = await client.post("/v1/auth/signup", json={})
+    assert res.headers.get(REQUEST_ID_HEADER)
     res = await client.get("/v1/non-existent")
     assert res.headers.get(REQUEST_ID_HEADER)
 
