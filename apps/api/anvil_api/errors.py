@@ -75,8 +75,9 @@ def install(app: FastAPI) -> None:
         incoming = (request.headers.get(REQUEST_ID_HEADER) or "").strip()[:64]
         request_id = incoming or uuid.uuid4().hex[:16]
         request.state.request_id = request_id
-
-        try:
+        response = await call_next(request)
+        response.headers[REQUEST_ID_HEADER] = request_id
+        return response
             response = await call_next(request)
         except Exception:
             # Ensure the ID is available for the unhandled exception handler
